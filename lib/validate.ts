@@ -1,0 +1,40 @@
+import { z } from "zod";
+import type { Category, Label } from "./types";
+
+export const MAX_LENGTH = 4000;
+
+export function checkMessage(input: unknown): { ok: true; message: string } | { ok: false; error: string } {
+  if (typeof input !== "string") return { ok: false, error: "Please paste a message." };
+  const message = input.trim();
+  if (message.length === 0) return { ok: false, error: "The message is empty. Paste a client request." };
+  if (message.length > MAX_LENGTH) return { ok: false, error: `The message is too long. Keep it under ${MAX_LENGTH} characters.` };
+  return { ok: true, message };
+}
+
+const hits = new Map<string, number[]>();
+
+export function rateLimited(ip: string, limit = 10, windowMs = 60_000): boolean {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < windowMs);
+  recent.push(now);
+  hits.set(ip, recent);
+  return recent.length > limit;
+}
+
+const labels = ["confirmed", "unclear", "excluded"] as const satisfies readonly Label[];
+const categories = ["pages", "features", "content", "deadline", "budget", "done", "other"] as const satisfies readonly Category[];
+
+export const aiOutputSchema = z.object({
+  items: z.array(
+    z.object({
+      category: z.enum(categories),
+      detail: z.string().min(1),
+      label: z.enum(labels),
+      quote: z.string().nullable(),
+      question: z.string().nullable(),
+      priority: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+    })
+  ),
+});
+
+export type AiOutput = z.infer<typeof aiOutputSchema>;
