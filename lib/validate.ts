@@ -29,10 +29,10 @@ export const aiOutputSchema = z.object({
     z.object({
       category: z.enum(categories).catch("other"),
       detail: z.string().min(1),
-      label: z.enum(labels),
+      label: z.enum(labels).catch("unclear"),
       quote: z.string().nullable(),
       question: z.string().nullable(),
-      priority: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+      priority: z.union([z.literal(1), z.literal(2), z.literal(3)]).catch(2),
     })
   ),
 });
