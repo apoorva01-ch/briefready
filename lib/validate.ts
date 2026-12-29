@@ -28,13 +28,14 @@ export const aiOutputSchema = z.object({
   items: z.array(
     z.object({
       category: z.enum(categories).catch("other"),
-      detail: z.string().min(1),
+      detail: z.string().default("").catch(""),
       label: z.enum(labels).catch("unclear"),
-      quote: z.string().nullable(),
-      question: z.string().nullable(),
+      quote: z.string().nullable().catch(null),
+      question: z.string().nullable().catch(null),
       priority: z.union([z.literal(1), z.literal(2), z.literal(3)]).catch(2),
     })
   ),
 });
 
 export type AiOutput = z.infer<typeof aiOutputSchema>;
+

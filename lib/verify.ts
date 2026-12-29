@@ -13,7 +13,8 @@ function normalize(text: string): string {
 export function verifyItems(items: AiOutput["items"], message: string): Item[] {
   const source = normalize(message);
 
-  return items.map((item, index) => {
+  return items.map((raw, index) => {
+    const item = { ...raw, detail: raw.detail || raw.quote || "Unnamed request" };
     const quote = item.quote ? normalize(item.quote) : "";
     const found = quote.length > 0 && source.includes(quote);
     const label = found ? item.label : "unclear";

@@ -11,7 +11,7 @@ category: pages, features, content, deadline, budget, done or other.
 label: confirmed (clearly requested), unclear (vague or tentative, such as modern, soon, maybe, later) or excluded (clearly not wanted).
 quote: exact words from the request. question: a short plain question for unclear items, otherwise null.
 priority: 1 (affects scope or deadline), 2 or 3.
-Do not list absent details. Never invent pages, features, budget or dates. Use category pages only for named pages such as home or menu. The website or app itself is category other.`;
+Do not list absent details. Never invent pages, features, budget or dates. Use category pages only for named pages such as home or menu. The website or app itself is category other. Every item must include category, detail, label, quote, question and priority. If statements contradict each other, label them unclear and ask which is correct.`;
 
 export async function analyzeWithAI(message: string): Promise<AiOutput["items"]> {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -55,4 +55,5 @@ export async function analyzeWithAI(message: string): Promise<AiOutput["items"]>
 
   throw lastError instanceof Error ? lastError : new Error("AI request failed.");
 }
+
 
