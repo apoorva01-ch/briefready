@@ -27,7 +27,7 @@ const categories = ["pages", "features", "content", "deadline", "budget", "done"
 export const aiOutputSchema = z.object({
   items: z.array(
     z.object({
-      category: z.enum(categories),
+      category: z.enum(categories).catch("other"),
       detail: z.string().min(1),
       label: z.enum(labels),
       quote: z.string().nullable(),
