@@ -18,5 +18,5 @@ export interface Item {
 export interface AnalyzeResponse {
   items: Item[];
   mode: "ai" | "fallback";
-  notice: string;
+  notice?: string;
 }
