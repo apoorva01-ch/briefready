@@ -40,3 +40,11 @@ Claude (planning, code and debugging help) and Antigravity (code generation).
 ## Team
 Kabhi Khushi Kabhi Coding: Aniruddh Singh (frontend), Apoorva (backend)
 
+
+
+## Changes from the original plan
+- Gemini is the AI model used.
+- The checklist, client questions and copied brief are built in the browser, so edits show at once.
+- Users can add and delete requirements, not only edit them.
+- Two sample buttons let judges try the app quickly.
+- Requirements are shown in one list with filters instead of separate grouped sections.
