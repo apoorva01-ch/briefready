@@ -29,7 +29,7 @@ No database or login. The app does not save client messages; masked text is sent
 The AI can misread a request, so review every item. Masking does not catch names
 or every phone format.
 
-## Round 3 improvements
+## Planned for Round 3 (not built yet)
 1. Negation and "maybe" guard checked in code
 2. Missed-text view
 3. Hinglish requests, tested separately
@@ -39,3 +39,4 @@ Claude (planning, code and debugging help) and Antigravity (code generation).
 
 ## Team
 Kabhi Khushi Kabhi Coding: Aniruddh Singh (frontend), Apoorva (backend)
+
