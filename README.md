@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BriefReady
 
-## Getting Started
+BriefReady has two independent applications:
 
-First, run the development server:
+- `frontend/` is the Next.js and React user interface.
+- `backend/` is the Express API, Gemini integration, validation, and analysis logic.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Requirements
+
+Install a current Node.js LTS release and npm.
+
+## Start the backend
+
+In a terminal:
+
+```powershell
+cd backend
+npm install
+Copy-Item .env.example .env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Edit `backend/.env` and set `GEMINI_API_KEY` to your own Gemini API key. Keep that key in the backend only. Then run:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```powershell
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The API listens at `http://localhost:5000`. Its health check is `GET http://localhost:5000/health` and returns `{"status":"ok"}`.
 
-## Learn More
+## Start the frontend
 
-To learn more about Next.js, take a look at the following resources:
+Open a second terminal:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env.local
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The website opens at `http://localhost:3000` (or `http://localhost:3001` if port 3000 is already in use). Its `NEXT_PUBLIC_API_BASE_URL` setting points to the backend. The backend's comma-separated `FRONTEND_ORIGIN` setting controls which browser origins may call its API; the example allows both local frontend ports.
 
-## Deploy on Vercel
+## Checks
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Run backend tests and type checks from `backend/`:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```powershell
+npm test
+npm run typecheck
+```
+
+Run frontend lint and production build from `frontend/`:
+
+```powershell
+npm run lint
+npm run build
+```

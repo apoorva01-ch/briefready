@@ -13,10 +13,22 @@ export interface Item {
   question: string | null;
   priority: 1 | 2 | 3; // 1 = affects scope or deadline
   edited?: boolean;
+  guardNote?: string;
+}
+
+export type CoverageStatus = "confirmed" | "attention" | "excluded" | "missed";
+
+export interface TextSegment {
+  id: string;
+  text: string;
+  status: CoverageStatus;
+  itemIds: string[];
 }
 
 export interface AnalyzeResponse {
   items: Item[];
   mode: "ai" | "fallback";
   notice?: string;
+  coverage?: TextSegment[];
+  missedCount?: number;
 }
