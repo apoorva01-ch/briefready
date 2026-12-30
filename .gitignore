@@ -40,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Ignore generated files in nested applications
+**/node_modules/
+**/.next/
+**/dist/
+**/build/
+**/coverage/

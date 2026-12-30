@@ -1,50 +1,150 @@
-﻿# BriefReady
+# BriefReady
 
-Turns a vague client request into an editable, checkable project brief.
+**From an unclear client message to a clear, checkable project brief.**
 
-Live: https://briefready-sigma-seven.vercel.app
+BriefReady has two independent applications:
 
-## Completed features
-- Confirmed, Unclear, Missing and Excluded labels
-- Quote check against the original message, with source highlighting
-- Edit, add and delete requirements
-- Deliverables checklist and ranked client questions
-- Copy the brief, including the original request
-- Email and phone masking in the browser before analysis
-- Rule-based fallback if the AI fails
-- Input length limit and basic (best-effort) rate limiting
+- **`frontend/`** — Next.js 16 + React 19 + TypeScript + Tailwind CSS user interface.
+- **`backend/`** — Express 5 API with Gemini AI integration, validation, quote verification, negation/"maybe" guard, missed-text coverage, Hinglish support, and rule-based fallback.
 
-## Technology
-Next.js (App Router), React, TypeScript, Tailwind CSS, Google Gemini API
-(gemini-3.5-flash-lite) through @google/genai, Zod, Vitest, Vercel.
-No database or login. The app does not save client messages; masked text is sent to Gemini.
+For detailed Round 2 progress, test evidence, and known limitations, see [docs/ROUND2_PROGRESS.md](docs/ROUND2_PROGRESS.md).
 
-## Run locally
-1. npm install
-2. Create .env.local with GEMINI_API_KEY and GEMINI_MODEL
-3. npm run dev
-4. Tests: npx vitest run
+---
 
-## Limitations
-The AI can misread a request, so review every item. Masking does not catch names
-or every phone format.
+## Prerequisites
 
-## Planned for Round 3 (not built yet)
-1. Negation and "maybe" guard checked in code
-2. Missed-text view
-3. Hinglish requests, tested separately
+- Node.js LTS (tested on v24.19.0) and npm
+- A Gemini API key (optional for fallback mode, required for live AI analysis)
+
+---
+
+## 1. Run the Backend (`localhost:5000`)
+
+```powershell
+cd backend
+npm install
+Copy-Item .env.example .env
+```
+
+Edit `backend/.env` and configure:
+
+```env
+GEMINI_API_KEY=your-real-gemini-api-key
+GEMINI_MODEL=gemini-3.5-flash-lite
+PORT=5000
+FRONTEND_ORIGIN=http://localhost:3000,http://localhost:3001
+```
+
+> **Security:** Keep `GEMINI_API_KEY` exclusively in `backend/.env`. Never commit `.env` or expose it in the frontend.
+
+Start the backend:
+
+```powershell
+npm run dev
+```
+
+Verify the health endpoint:
+
+```powershell
+Invoke-RestMethod http://localhost:5000/health
+```
+
+Expected response shape:
+
+```json
+{
+  "status": "ok",
+  "service": "briefready-backend",
+  "aiConfigured": true,
+  "model": "gemini-3.5-flash-lite",
+  "timestamp": "..."
+}
+```
+
+---
+
+## 2. Run the Frontend (`localhost:3000`)
+
+Open a second terminal:
+
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env.local
+npm run dev
+```
+
+By default, `frontend/.env.example` sets:
+
+```env
+NEXT_PUBLIC_API_BASE_URL=http://localhost:5000
+```
+
+Open `http://localhost:3000` (or `http://localhost:3001` if port 3000 is already in use). The header badge shows whether the backend and Gemini AI are ready.
+
+---
+
+## 3. Core Workflow
+
+1. Paste an English or Hinglish client message (or click **English sample**, **Negation & maybe**, or **Hinglish sample**).
+2. Keep **Mask emails & phone numbers before sending to AI** enabled for privacy by design.
+3. Click **Create brief** to run `POST /api/analyze`.
+4. Review **Confirmed**, **Unclear**, **Missing**, and **Excluded** requirement cards and filter by status.
+5. Click **Highlight source** on any card to locate its verbatim quote inside the original message.
+6. Check the **Original message & missed-text view** for sentences not linked to any requirement.
+7. Click **Edit** on any card to adjust wording, status, category, or client question (marked **Edited by user**).
+8. Verify the dynamically updated **Deliverables checklist** (confirmed items only) and ranked **Client questions**.
+9. Click **Copy brief** (or **Preview**) to export the structured brief.
+
+---
+
+## 4. API Reference
+
+| Endpoint | Method | Description |
+| --- | --- | --- |
+| `/health` | `GET` | Server health, AI configuration flag (boolean only), active model name, and timestamp. |
+| `/api/analyze` | `POST` | Accepts `{ "message": "..." }` (max 4,000 chars, 16KB body limit, 10 req/min/IP). Returns `{ items, mode, notice?, coverage, missedCount }`. |
+
+Status codes: `200` (success — `mode: "ai"` or `"fallback"`), `400` (invalid JSON or message), `404` (unknown route), `413` (payload too large), `429` (rate limit exceeded).
+
+---
+
+## 5. Checks & Tests
+
+From `backend/`:
+
+```powershell
+npm test
+npm run typecheck
+npm run build
+```
+
+From `frontend/`:
+
+```powershell
+npm run lint
+npm run build
+```
+
+---
+
+## 6. Recommended Git Commit Checkpoints
+
+No commits or pushes are made automatically. Suggested logical checkpoints:
+
+1. `chore: split repo into independent frontend and backend apps`
+2. `feat(backend): add negation/maybe guard, missed-text coverage, and Hinglish support`
+3. `feat(backend): harden security headers, retries, health check, and payload handling`
+4. `test(backend): add unit and API integration tests for reliability and named improvements`
+5. `feat(frontend): add editing, missed-text view, checklist, questions, privacy masking, and copy brief`
+6. `docs: add Round 2 progress report and updated setup README`
+
+---
 
 ## AI tools used
+
 Claude (planning, code and debugging help) and Antigravity (code generation).
 
 ## Team
+
 Kabhi Khushi Kabhi Coding: Aniruddh Singh (frontend), Apoorva (backend)
-
-
-
-## Changes from the original plan
-- Gemini is the AI model used.
-- The checklist, client questions and copied brief are built in the browser, so edits show at once.
-- Users can add and delete requirements, not only edit them.
-- Two sample buttons let judges try the app quickly.
-- Requirements are shown in one list with filters instead of separate grouped sections.
