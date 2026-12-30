@@ -37,3 +37,21 @@ test("returns unique ids and deduplicates repeated occurrences", () => {
 test("returns an empty array when no flagged words are present", () => {
   expect(fallbackAnalyze("Build a 5-page portfolio site by May 10 for $3,000.")).toEqual([]);
 });
+
+test("handles Hinglish vague words, tentative phrases, and exclusions in fallback mode", () => {
+  const items = fallbackAnalyze(
+    "Humein achha design jaldi chahiye. Shayad blog baad mein add karein. Payment nahi chahiye aur login mat daalna."
+  );
+
+  expect(items.some((item) => item.quote?.toLowerCase() === "jaldi" && item.category === "deadline")).toBe(true);
+  expect(items.some((item) => item.quote?.toLowerCase() === "shayad" && item.label === "unclear")).toBe(true);
+  expect(items.some((item) => item.quote?.toLowerCase() === "baad mein" && item.label === "unclear")).toBe(true);
+  expect(items.some((item) => item.quote?.toLowerCase().includes("nahi chahiye") && item.label === "excluded")).toBe(true);
+  expect(items.some((item) => item.quote?.toLowerCase().includes("mat daalna") && item.label === "excluded")).toBe(true);
+});
+
+test("detects English exclusion phrases in fallback mode", () => {
+  const items = fallbackAnalyze("Do not include payment functionality. No login needed.");
+  expect(items.some((item) => item.label === "excluded" && item.quote?.toLowerCase().includes("payment"))).toBe(true);
+  expect(items.some((item) => item.label === "excluded" && item.quote?.toLowerCase().includes("no login"))).toBe(true);
+});

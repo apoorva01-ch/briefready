@@ -13,8 +13,25 @@ export function checkMessage(input: unknown): { ok: true; message: string } | { 
 
 const hits = new Map<string, number[]>();
 
+export function resetRateLimits(): void {
+  hits.clear();
+}
+
 export function rateLimited(ip: string, limit = 10, windowMs = 60_000): boolean {
   const now = Date.now();
+
+  // Periodically prune stale IP buckets so memory stays bounded.
+  if (hits.size > 500) {
+    for (const [key, timestamps] of hits) {
+      const active = timestamps.filter((t) => now - t < windowMs);
+      if (active.length === 0) {
+        hits.delete(key);
+      } else {
+        hits.set(key, active);
+      }
+    }
+  }
+
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < windowMs);
   recent.push(now);
   hits.set(ip, recent);
@@ -38,4 +55,3 @@ export const aiOutputSchema = z.object({
 });
 
 export type AiOutput = z.infer<typeof aiOutputSchema>;
-
