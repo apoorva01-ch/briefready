@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BriefReady
 
-## Getting Started
+BriefReady turns an English or Hinglish client request into an editable project brief.
 
-First, run the development server:
+## Architecture
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- `frontend/`: Next.js 16 / React 19 interface.
+- `backend/`: Express 5 API, Gemini integration, fallback rules, verification, CORS and rate limiting.
+- Gemini API keys are read only by `backend/.env` and are never sent to the browser.
+
+## Prerequisites
+
+- Node.js 20 LTS or newer
+- npm
+- A Gemini API key
+
+## Installation
+
+```powershell
+cd backend
+npm install
+Copy-Item .env.example .env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set `GEMINI_API_KEY` in `backend/.env`. Optional values are `GEMINI_MODEL`, `PORT` and `FRONTEND_ORIGIN`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```text
+GEMINI_API_KEY=your-real-backend-key
+GEMINI_MODEL=gemini-3.5-flash-lite
+PORT=5000
+FRONTEND_ORIGIN=http://localhost:3000,http://localhost:3001
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Then install the frontend:
 
-## Learn More
+```powershell
+cd ../frontend
+npm install
+Copy-Item .env.example .env.local
+```
 
-To learn more about Next.js, take a look at the following resources:
+The frontend example sets `NEXT_PUBLIC_API_BASE_URL=http://localhost:5000`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Run
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Terminal 1:
 
-## Deploy on Vercel
+```powershell
+cd backend
+npm run dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Terminal 2:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```powershell
+cd frontend
+npm run dev
+```
+
+Open `http://localhost:3000`. Health check: `http://localhost:5000/health`.
+
+## Tests and builds
+
+```powershell
+cd backend
+npm test
+npm run typecheck
+npm run build
+
+cd ../frontend
+npm run lint
+npm run build
+```
+
+## Round 2 improvements
+
+- Negation and “maybe” guard: tentative text becomes unclear; explicit exclusions become excluded.
+- Missed-text view: original sentences are identified as matched, attention, excluded or missed.
+- Hinglish support: common Roman-script Hindi words and phrases work alongside English.
+
+See `docs/ROUND2_PROGRESS.md` for progress evidence and known limitations.
